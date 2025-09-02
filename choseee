@@ -1,0 +1,48 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+# Funciones Black-Scholes para call y put europeos
+def black_scholes_call(S, K, T, r, sigma):
+    d1 = (np.log(S/K) + (r + 0.5*sigma**2)*T) / (sigma*np.sqrt(T))
+    d2 = d1 - sigma*np.sqrt(T)
+    return S*norm.cdf(d1) - K*np.exp(-r*T)*norm.cdf(d2)
+
+def black_scholes_put(S, K, T, r, sigma):
+    d1 = (np.log(S/K) + (r + 0.5*sigma**2)*T) / (sigma*np.sqrt(T))
+    d2 = d1 - sigma*np.sqrt(T)
+    return K*np.exp(-r*T)*norm.cdf(-d2) - S*norm.cdf(-d1)
+
+# Fórmula de la prima de la opción chooser
+def chooser_option(S, K, T, t_star, r, sigma):
+    call_T = black_scholes_call(S, K, T, r, sigma)
+    put_T = black_scholes_put(S, K, T, r, sigma)
+    put_tstar = black_scholes_put(S, K, t_star, r, sigma)
+    return call_T + put_tstar - put_T
+
+# Parámetros de ejemplo
+S = 100        # Precio spot
+K = 100        # Precio de ejercicio
+T = 1.0        # Tiempo total a vencimiento (1 año)
+t_star = 0.5   # Tiempo de elección (0.5 años)
+r = 0.05       # Tasa libre de riesgo (5%)
+sigma = 0.2    # Volatilidad (20%)
+
+# Calcular la prima de la opción chooser
+prima = chooser_option(S, K, T, t_star, r, sigma)
+print(f"Prima de la opción chooser: {prima:.4f}")
+
+# Sensibilidad al precio del subyacente
+S_vals = np.linspace(50, 150, 200)
+chooser_vals = [chooser_option(Si, K, T, t_star, r, sigma) for Si in S_vals]
+
+# Graficar
+plt.figure(figsize=(8,5))
+plt.plot(S_vals, chooser_vals, label="Opción Chooser", color="blue")
+plt.axvline(K, color="red", linestyle="--", label="Precio de ejercicio K")
+plt.title("Prima de la Opción Chooser vs Precio del Activo Subyacente")
+plt.xlabel("Precio del Activo Subyacente (S)")
+plt.ylabel("Prima de la Opción")
+plt.legend()
+plt.grid(True)
+plt.show()
